@@ -91,3 +91,14 @@ Ferramentas clássicas ajudam a entender o funcionamento dos protocolos e os pon
 - [Nmap — referência](https://nmap.org/book/)
 - [OWASP — Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 - [Microsoft — SMB security hardening](https://learn.microsoft.com/windows-server/storage/file-server/smb-security-hardening)
+
+
+## Como interpretar os resultados
+
+O programa agrupa os eventos por origem e serviço. No FTP, cinco falhas na mesma conta atingem o limite de concentração. No SMB, cada conta falha apenas uma vez. Uma regra que observasse só a repetição por conta perderia esse caso. O segundo critério sinaliza as quatro contas distintas, mas os registros não revelam se a mesma senha foi usada.
+
+Na Web, duas falhas são seguidas por um sucesso. O programa conta apenas as falhas e não avalia a sequência temporal. Para entender o impacto dessa limitação, vale perguntar se cinco erros em um minuto e cinco erros ao longo de um mês mereceriam a mesma prioridade. Hoje, o programa trata os dois casos da mesma forma.
+
+## Uso de inteligência artificial
+
+O ChatGPT gerou o código, os testes, os dados fictícios e a documentação e executou os testes em um ambiente Python. Os resultados registrados em [evidencias.md](evidencias.md) se referem exclusivamente a essa análise offline.
