@@ -99,6 +99,6 @@ O programa agrupa os eventos por origem e serviço. No FTP, cinco falhas na mesm
 
 Na Web, duas falhas são seguidas por um sucesso. O programa conta apenas as falhas e não avalia a sequência temporal. Para entender o impacto dessa limitação, vale perguntar se cinco erros em um minuto e cinco erros ao longo de um mês mereceriam a mesma prioridade. Hoje, o programa trata os dois casos da mesma forma.
 
-## Uso de inteligência artificial
+## Desenvolvimento assistido por inteligência artificial
 
-O ChatGPT gerou o código, os testes, os dados fictícios e a documentação e executou os testes em um ambiente Python. Os resultados registrados em [evidencias.md](evidencias.md) se referem exclusivamente a essa análise offline.
+Optei pela modalidade documental do desafio, com uma análise offline de eventos simulados. Utilizei o ChatGPT para estruturar e redigir a documentação, gerar o código Python e os dados fictícios, além de elaborar e executar os seis testes automatizados. Os [resultados dos testes](evidencias.md) se referem exclusivamente à análise offline.
