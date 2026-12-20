@@ -2,11 +2,13 @@
 
 Projeto do desafio **Criando um Ataque Brute Force de senhas com Medusa e Kali Linux**, da DIO.
 
-## Objetivo
+## Como escolhi o formato do projeto
 
-Investigar os riscos de autenticação fraca em serviços FTP, formulários Web (DVWA) e SMB, compreender o papel do Medusa em uma auditoria autorizada e relacionar esses conceitos a controles de segurança e monitoramento.
+Uma dúvida que tive durante o curso foi se eu precisava montar duas máquinas virtuais para fazer a entrega. O enunciado também permitia documentar o estudo e incluir exemplos de código. Escolhi esse caminho e parti de uma pergunta que dá para investigar com registros fictícios de FTP, Web e SMB.
 
-**Modalidade:** estudo documental com análise prática offline de eventos sintéticos. As máquinas Kali Linux e Metasploitable 2, o DVWA e o Medusa são estudados conceitualmente; não foram instalados nem executados neste projeto. Não há credenciais reais, acessos obtidos ou capturas de tela de um ataque real.
+**O que muda quando várias tentativas de login falham em uma única conta ou em contas diferentes?**
+
+A parte prática usa Python para ler um arquivo CSV e comparar os dois padrões. Kali Linux, Medusa, Metasploitable 2 e DVWA fazem parte do estudo teórico. Não executei essas ferramentas nem realizei tentativas de acesso.
 
 ## Arquitetura de referência
 
@@ -19,7 +21,7 @@ flowchart LR
     F --> G[Alertas e recomendações]
 ```
 
-O diagrama separa o laboratório de referência da prática efetivamente realizada. Em um laboratório físico ou virtual, os alvos devem ser próprios ou expressamente autorizados, isolados da rede de produção e sem exposição à internet. A rede host-only permite interação entre a máquina hospedeira e as VMs; uma rede interna do VirtualBox tem alcance distinto, limitado às VMs conectadas à mesma rede interna.
+A rede do diagrama representa o laboratório proposto pelo curso. O analisador funciona separadamente, apenas com o arquivo CSV. No VirtualBox, uma rede *host-only* inclui o computador hospedeiro. Já uma rede interna conecta apenas as VMs da mesma rede interna.
 
 ## Conceitos fundamentais
 
@@ -68,7 +70,11 @@ python3 -m unittest discover -v
 | 198.51.100.20 | SMB | 4 | 4 | Falhas distribuídas |
 | 203.0.113.30 | WEB | 2 | 1 | Sem alerta no limiar didático |
 
-Uma autenticação bem-sucedida associada a falhas anteriores requer investigação adicional: não prova por si só comprometimento. O analisador utiliza todo o CSV como uma janela didática única, sem pretender substituir um SIEM.
+## O que os exemplos mostram
+
+No FTP, as cinco falhas ocorreram na mesma conta. No SMB, houve quatro falhas, uma por conta. Se eu olhasse apenas para quantas vezes cada usuário errou, o caso do SMB passaria despercebido. Contar também as contas distintas por origem e serviço ajuda a perceber esse padrão. Como o arquivo não contém senhas, não dá para afirmar que alguém usou a mesma senha nas quatro contas.
+
+No exemplo Web, houve duas falhas seguidas de um login bem-sucedido. Pode ter sido alguém que errou a senha e acertou na terceira vez. Só com esses dados, não dá para saber quem entrou.
 
 ## Estrutura
 
@@ -79,9 +85,11 @@ Uma autenticação bem-sucedida associada a falhas anteriores requer investigaç
 - [test_analisar_eventos.py](test_analisar_eventos.py): testes unitários.
 - [evidencias.md](evidencias.md): registro da execução offline.
 
-## Reflexão
+## O que eu investigaria a seguir
 
-Ferramentas clássicas ajudam a entender o funcionamento dos protocolos e os pontos em que a autenticação pode falhar. IA pode auxiliar na triagem de registros, mas não substitui o conhecimento técnico, a validação de evidências e o controle de autorização. MFA reduz o risco de ataques baseados exclusivamente na senha; serviços legados e sessões já estabelecidas precisam de controles próprios. O objetivo de uma auditoria responsável é reduzir o risco, não apenas obter acesso.
+O programa lê o arquivo inteiro sem considerar o horário dos eventos. Para a mesma conta, origem e serviço, cinco erros em um minuto e cinco erros ao longo de um mês geram o mesmo alerta. Uma próxima melhoria seria comparar os resultados usando intervalos de tempo diferentes.
+
+Esse exemplo também mostra por que vale entender o que cada ferramenta mede. O Medusa é estudado no curso como ferramenta de auditoria de autenticação. Já o script deste projeto trabalha com registros existentes. A IA pode ajudar a resumir esses registros, mas a conclusão depende dos dados disponíveis. Em um serviço com autenticação multifator (MFA), por exemplo, seria importante saber se o segundo fator foi solicitado e concluído.
 
 ## Referências
 
@@ -93,12 +101,6 @@ Ferramentas clássicas ajudam a entender o funcionamento dos protocolos e os pon
 - [Microsoft — SMB security hardening](https://learn.microsoft.com/windows-server/storage/file-server/smb-security-hardening)
 
 
-## Como interpretar os resultados
-
-O programa agrupa os eventos por origem e serviço. No FTP, cinco falhas na mesma conta atingem o limite de concentração. No SMB, cada conta falha apenas uma vez. Uma regra que observasse só a repetição por conta perderia esse caso. O segundo critério sinaliza as quatro contas distintas, mas os registros não revelam se a mesma senha foi usada.
-
-Na Web, duas falhas são seguidas por um sucesso. O programa conta apenas as falhas e não avalia a sequência temporal. Para entender o impacto dessa limitação, vale perguntar se cinco erros em um minuto e cinco erros ao longo de um mês mereceriam a mesma prioridade. Hoje, o programa trata os dois casos da mesma forma.
-
 ## Desenvolvimento assistido por inteligência artificial
 
-Optei pela modalidade documental do desafio, com uma análise offline de eventos simulados. Utilizei o ChatGPT para estruturar e redigir a documentação, gerar o código Python e os dados fictícios, além de elaborar e executar os seis testes automatizados. Os [resultados dos testes](evidencias.md) se referem exclusivamente à análise offline.
+Utilizei o ChatGPT para estruturar e redigir a documentação, gerar o código Python e os dados fictícios, além de elaborar e executar os seis testes automatizados. Os [resultados dos testes](evidencias.md) se referem exclusivamente à análise offline.
